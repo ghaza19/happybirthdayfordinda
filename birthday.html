@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>For You 💖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow-x: auto;
+      overflow-y: auto; 
+      background: linear-gradient(135deg, #ffc0cb, #ffe4ec);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      padding: 24px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .heart {
+      position: absolute;
+      animation: floatUp 6s linear infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh); opacity: 1; }
+      100% { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    .paper-shadow {
+      box-shadow: 0 18px 45px rgba(236, 72, 153, 0.20);
+    }
+
+    .handwrite {
+      font-family: "Brush Script MT", "Segoe Script", cursive;
+    }
+
+    .letter {
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #fffafc 0px,
+          #fffafc 31px,
+          #fde7ef 32px
+        ),
+        linear-gradient(135deg, #fffafc, #fff1f6);
+      border: 2px solid #f9a8d4;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 15px 40px rgba(236, 72, 153, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #f472b6;
+      opacity: 0.45;
+    }
+
+    .sticker {
+      position: absolute;
+      font-size: 1.3rem;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08));
+      pointer-events: none;
+    }
+
+    /* Envelope opening effect */
+    .envelope-wrap {
+      position: relative;
+      width: min(92vw, 420px);
+      height: 280px;
+      perspective: 1200px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 1s ease;
+    }
+
+    .envelope.open {
+      transform: translateY(-10px) scale(1.02);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(135deg, #f9a8d4, #fb7185);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 1s ease;
+      z-index: 4;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+    }
+
+    .base {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #ffe4ec, #fff1f6);
+      border-radius: 20px;
+      border: 2px solid rgba(244, 114, 182, 0.28);
+      overflow: hidden;
+      z-index: 1;
+      box-shadow: 0 20px 50px rgba(236, 72, 153, 0.22);
+    }
+
+    .letter-paper {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 82%;
+      height: 78%;
+      transform: translateX(-50%) translateY(28%);
+      background: linear-gradient(180deg, #fffafc, #fff);
+      border-radius: 18px;
+      border: 1px solid rgba(244, 114, 182, 0.2);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      transition: transform 1s ease, bottom 1s ease;
+      z-index: 2;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .envelope.open .letter-paper {
+      transform: translateX(-50%) translateY(-48%);
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #ffb6c1, #ec4899);
+      z-index: 5;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 1.3rem;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope.open .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+
+    .string {
+      position: absolute;
+      width: 6px;
+      height: 190px;
+      background: linear-gradient(180deg, #fb7185, #f472b6);
+      left: 50%;
+      top: 28px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      opacity: 0.25;
+      z-index: 0;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #db2777;
+      margin-left: 4px;
+      vertical-align: -2px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+
+<body class="text-center text-pink-800">
+
+  <!-- MUSIC -->
+  <audio id="music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- OPEN SCREEN -->
+  <div id="lock" class="relative z-20 h-screen flex flex-col justify-center items-center text-white px-6">
+    <div class="envelope-wrap">
+      <div id="envelope" class="envelope">
+        <div class="string"></div>
+        <div class="base"></div>
+        <div class="flap"></div>
+        <div class="seal">💌</div>
+        <div class="letter-paper">
+          <h1 class="text-3xl font-bold text-pink-600 mb-2">A Letter For You</h1>
+          <p class="text-sm text-pink-700">Tap to open the envelope</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 bg-pink-400/80 backdrop-blur-md rounded-3xl shadow-2xl px-8 py-8 max-w-md w-full border border-white/30">
+      <p class="mb-5 text-pink-50">A little surprise is waiting inside.</p>
+      <button id="startBtn"
+        class="bg-white text-pink-500 px-6 py-3 rounded-full shadow-lg hover:scale-105 active:scale-95 transition w-full font-semibold">
+        Open the Letter 💖
+      </button>
+    </div>
+  </div>
+
+  <!-- SLIDES -->
+  <div id="slidesWrap" class="hidden relative z-10 h-screen w-full">
+
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <div class="max-w-2xl letter">
+        <h1 id="nameText" class="text-4xl md:text-6xl font-bold text-pink-600 mb-4"></h1>
+        <p class="text-lg md:text-xl text-pink-800">
+          There’s something I want to say before anything else...
+        </p>
+        <div class="sticker top-3 right-4">💗</div>
+        <div class="sticker bottom-3 left-4">✨</div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h2 class="text-pink-500 text-xl mb-3">A birthday note</h2>
+        <p class="text-xl md:text-2xl leading-relaxed text-pink-800">
+          Today feels different, because today is the day you were born.
+          And somehow, that makes the whole world feel a little softer,
+          a little brighter, and a lot more beautiful with you.
+        </p>
+        <div class="mt-6 text-pink-500 italic text-sm">
+          — like the sky decided to be pink for you
+        </div>
+        <div class="sticker top-4 right-5">🌷</div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h2 class="text-pink-500 text-xl mb-4">To You, with love 💌</h2>
+
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-3 h-3 rounded-full bg-pink-400"></div>
+          <div class="h-[2px] flex-1 bg-pink-200"></div>
+          <div class="w-3 h-3 rounded-full bg-pink-400"></div>
+        </div>
+
+        <p class="text-xl md:text-2xl leading-relaxed text-pink-800">
+          Out of all the people in this world,
+          somehow, life led me to you.
+          And that will always be my favorite coincidence.
+        </p>
+
+        <div class="mt-6 flex items-center gap-2 text-pink-500">
+          <span>✿</span>
+          <span class="italic">a little miracle in my timeline</span>
+          <span>✿</span>
+        </div>
+
+        <div class="sticker top-4 right-5">💖</div>
+        <div class="sticker bottom-4 left-5">✨</div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h2 class="text-pink-500 text-xl mb-4">Soft moments</h2>
+
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="h-2 rounded-full bg-pink-200"></div>
+          <div class="h-2 rounded-full bg-pink-300"></div>
+          <div class="h-2 rounded-full bg-pink-200"></div>
+        </div>
+
+        <p class="text-xl md:text-2xl leading-relaxed text-pink-800">
+          You are the kind of person who turns
+          <span class="bg-pink-200 px-2 py-1 rounded-lg">ordinary moments</span>
+          into memories,
+          and somehow makes even the quietest days feel meaningful.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3 justify-start">
+          <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-sm">warmth</span>
+          <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-sm">comfort</span>
+          <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-sm">home</span>
+        </div>
+
+        <div class="sticker top-4 right-5">🌸</div>
+        <div class="sticker bottom-4 right-8">✨</div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h2 class="text-pink-500 text-xl mb-4">What loving you feels like</h2>
+
+        <div class="space-y-3 text-lg md:text-xl text-pink-800">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">💖</span>
+            <p>finding a place I belong</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">🌷</span>
+            <p>finally feeling understood</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">✨</span>
+            <p>and learning what happiness really means</p>
+          </div>
+        </div>
+
+        <p class="mt-6 italic text-pink-500 text-base md:text-lg">
+          “and I wouldn’t trade that for anything.”
+        </p>
+
+        <div class="absolute top-4 right-6 text-xl">💌</div>
+        <div class="absolute bottom-4 left-6 text-xl">🌸</div>
+      </div>
+    </section>
+
+    <!-- Scrapbook Slide -->
+    <section class="slide">
+      <div class="max-w-6xl w-full">
+        <div class="mb-6">
+          <h2 class="text-3xl md:text-5xl font-bold text-pink-600 mb-3 handwrite">Our Scrapbook Pages</h2>
+          <p class="text-lg md:text-xl text-pink-800">
+            Little pieces of us, saved softly in pink memories.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Card 1 -->
+          <div class="relative rotate-[-4deg]">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-7 bg-white/70 rounded-lg border border-pink-200 shadow-md"></div>
+            <div class="bg-[#fffafc] rounded-[2rem] p-4 paper-shadow border-4 border-pink-100">
+              <img src="foto1.jpg" alt="Memory 1"
+                class="w-full h-72 object-cover rounded-[1.5rem] border-4 border-white shadow-md">
+              <div class="mt-4 text-left">
+                <p class="handwrite text-2xl text-pink-600 mb-2">Sweet little memory</p>
+                <p class="text-sm text-pink-700 leading-relaxed">
+                  “Every time I look at this photo, I remember how lucky I am to keep a moment like this with you.”
+                </p>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -right-3 text-2xl">💖</div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="relative rotate-[3deg] md:mt-8">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-7 bg-white/70 rounded-lg border border-pink-200 shadow-md"></div>
+            <div class="bg-[#fffafc] rounded-[2rem] p-4 paper-shadow border-4 border-pink-100">
+              <img src="foto2.jpg" alt="Memory 2"
+                class="w-full h-72 object-cover rounded-[1.5rem] border-4 border-white shadow-md">
+              <div class="mt-4 text-left">
+                <p class="handwrite text-2xl text-pink-600 mb-2">My favorite smile</p>
+                <p class="text-sm text-pink-700 leading-relaxed">
+                  “You don’t just look beautiful here, you make the whole page feel warmer.”
+                </p>
+              </div>
+            </div>
+            <div class="absolute -top-3 -left-2 text-xl">✨</div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="relative rotate-[-2deg]">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-7 bg-white/70 rounded-lg border border-pink-200 shadow-md"></div>
+            <div class="bg-[#fffafc] rounded-[2rem] p-4 paper-shadow border-4 border-pink-100">
+              <img src="foto3.jpg" alt="Memory 3"
+                class="w-full h-72 object-cover rounded-[1.5rem] border-4 border-white shadow-md">
+              <div class="mt-4 text-left">
+                <p class="handwrite text-2xl text-pink-600 mb-2">A soft forever</p>
+                <p class="text-sm text-pink-700 leading-relaxed">
+                  “This is the kind of memory I would keep in every lifetime, because it feels like home.”
+                </p>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -left-3 text-xl">🌷</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h2 class="text-pink-500 text-xl mb-4">My favorite place</h2>
+        <p class="text-xl md:text-2xl leading-relaxed text-pink-800">
+          When I think of comfort, I think of you.
+          When I think of warmth, I think of you.
+          When I think of home, I think of you.
+        </p>
+        <div class="mt-6 flex gap-3 text-2xl">
+          <span>☁️</span><span>💗</span><span>☁️</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Slide -->
+    <section class="slide">
+      <div class="max-w-2xl w-full">
+        <div class="bg-[#fffafc] rounded-[2rem] p-4 paper-shadow border-4 border-pink-100 rotate-[-1deg]">
+          <video class="w-full max-w-md mx-auto rounded-[1.5rem] shadow-2xl" controls>
+            <source src="video.mp4" type="video/mp4">
+          </video>
+          <p class="mt-4 handwrite text-3xl text-pink-600">A little piece of us</p>
+          <p class="text-sm text-pink-700 mt-2">
+            “This moment will always stay softly tucked inside my heart.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h2 class="text-pink-500 text-xl mb-4">A birthday wish</h2>
+        <p class="text-xl md:text-2xl leading-relaxed text-pink-800">
+          I may not always have the perfect words,
+          but I will always have a sincere heart for you.
+          And that heart will always choose you.
+        </p>
+        <div class="mt-6 text-pink-500 italic">
+          forever, quietly and completely
+        </div>
+      </div>
+    </section>
+
+    <!-- Final slide -->
+    <section class="slide">
+      <div class="max-w-2xl letter text-left">
+        <h1 id="finalText" class="text-4xl md:text-6xl font-bold text-pink-600 mb-5"></h1>
+        <p class="text-xl md:text-2xl leading-relaxed text-pink-800">
+          If I had to choose again, I would still choose you.
+          Every single time.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- NEXT BUTTON -->
+  <div id="navBtnWrap" class="hidden fixed bottom-8 left-0 right-0 z-50 flex justify-center pointer-events-none">
+    <button id="nextBtn"
+      class="pointer-events-auto bg-pink-500 text-white px-8 py-3 rounded-full shadow-xl hover:scale-105 active:scale-95 transition font-semibold">
+      Next 💖
+    </button>
+  </div>
+
+  <script>
+    const nama = "Dinda Rahma Caesaran"; // ganti nama di sini
+
+    const lock = document.getElementById("lock");
+    const envelope = document.getElementById("envelope");
+    const slidesWrap = document.getElementById("slidesWrap");
+    const navBtnWrap = document.getElementById("navBtnWrap");
+    const nextBtn = document.getElementById("nextBtn");
+    const music = document.getElementById("music");
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const nameText = document.getElementById("nameText");
+    const finalText = document.getElementById("finalText");
+    const startBtn = document.getElementById("startBtn");
+
+    let current = 0;
+    let started = false;
+
+    function typeText(el, text, speed = 90) {
+      el.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(timer);
+      }, speed);
+    }
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === index);
+      });
+    }
+
+    function createHearts(amount = 40) {
+      for (let i = 0; i < amount; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (Math.random() * 18 + 12) + "px";
+        heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+        heart.style.animationDelay = (Math.random() * 2) + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 8000);
+      }
+    }
+
+    async function start() {
+      if (started) return;
+      started = true;
+
+      envelope.classList.add("open");
+
+      try {
+        await music.play();
+      } catch (e) {
+        console.log("Music autoplay blocked until user interaction.");
+      }
+
+      setTimeout(() => {
+        lock.classList.add("hidden");
+        slidesWrap.classList.remove("hidden");
+        navBtnWrap.classList.remove("hidden");
+
+        current = 0;
+        showSlide(0);
+        typeText(nameText, `Hey ${nama} 💖`, 110);
+        createHearts(60);
+      }, 1100);
+    }
+
+    function nextSlide() {
+      if (!started) return;
+
+      if (current < slides.length - 1) {
+        current++;
+        showSlide(current);
+
+        if (current === slides.length - 1) {
+          typeText(finalText, `Happy Birthday, ${nama} 💖`, 100);
+        }
+      } else {
+        ending();
+      }
+    }
+
+    function ending() {
+      document.body.innerHTML = `
+        <div class="relative h-screen flex flex-col justify-center items-center bg-pink-300 text-white px-6 text-center overflow-hidden">
+          <h1 class="text-5xl md:text-7xl font-bold mb-6">I Love You ${nama} 💖</h1>
+          <p class="max-w-2xl text-lg md:text-2xl leading-relaxed">
+            No matter where life takes us, you will always be my favorite place to come home to.
+          </p>
+        </div>
+      `;
+
+      for (let i = 0; i < 160; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (Math.random() * 18 + 12) + "px";
+        heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 8000);
+      }
+    }
+
+    startBtn.addEventListener("click", start);
+    nextBtn.addEventListener("click", nextSlide);
+  </script>
+</body>
+</html>
